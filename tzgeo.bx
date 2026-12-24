@@ -1,0 +1,220 @@
+/*
+  tzgeo: the time zone of a place on Earth.
+
+    tzgeo.zone(45.5019, -73.5674)        // "America/Toronto" (Montreal)
+
+  The borders are timezone-boundary-builder's, made from OpenStreetMap,
+  simplified so that none moves by more than 50 metres. They are part of
+  the program: no file to load, nothing to keep in memory, no network.
+
+  Latitude comes first, as people write places; both are in degrees, north
+  and east positive.
+*/
+
+import borders
+
+// The release of the borders: "2026f".
+fn version() -> String {
+  borders.VERSION
+}
+
+/*
+  The time zone at a place, as an IANA name: "America/Toronto". At sea,
+  beyond a country's waters, it's the zone ships keep: "Etc/GMT+4", which
+  is 4 hours *behind* UTC (see `at_sea`). Where two countries claim a
+  place, or people keep two times, the first of `zones`.
+
+  None only for what isn't a place: a latitude past 90 degrees, a
+  longitude past 180, or a number that isn't one.
+*/
+fn zone(latitude: Float, longitude: Float) -> String? {
+  let set = find(latitude, longitude)
+  if set < 0 {
+    return none
+  }
+  name(member(set, 0))
+}
+
+/*
+  Every time zone at a place: nearly always one. Two where a border is
+  disputed or shared, and in Xinjiang, where people keep both Beijing's
+  time and their own; in alphabetical order. Empty for what isn't a place.
+*/
+fn zones(latitude: Float, longitude: Float) -> List[String] {
+  let set = find(latitude, longitude)
+  var out: List[String] = []
+  if set >= 0 {
+    for i in 0..borders.SETS.byte(8 * set) & 63 {
+      out.push(name(member(set, i)))
+    }
+  }
+  out
+}
+
+// Like `zone`, but none at sea, for places that must be on land (or in a
+// country's waters): a port, a warehouse, a customer.
+fn land_zone(latitude: Float, longitude: Float) -> String? {
+  let z = zone(latitude, longitude) ?? "Etc/"
+  at_sea(z) ? none : z
+}
+
+// Whether a zone is one of the sea's, "Etc/GMT" and "Etc/GMT+12" to
+// "Etc/GMT-12".
+fn at_sea(zone: String) -> Bool {
+  zone.starts_with("Etc/")
+}
+
+// Every zone there is, those on land and then those at sea.
+fn all() -> List[String] {
+  var out: List[String] = []
+  for i in 0..borders.ZONES {
+    out.push(name(i))
+  }
+  out
+}
+
+// ================================================================ the packed borders
+
+// 20,000 units to a degree, and places in sixteenths of them.
+let SCALE = 320_000.0
+let WIDTH = 115_200_000
+let HEIGHT = 57_600_000
+
+// The largest squares: 32,768 units, 220 across the map.
+let TOP_BITS = 15
+let COLUMNS = 220
+
+private fn name(i: Int) -> String {
+  borders.NAMES.slice(32 * i, 32 * i + 32).trim()
+}
+
+// The zone at place `i` of a set.
+private fn member(set: Int, i: Int) -> Int {
+  let at = 8 * set + 1 + 2 * i
+  (borders.SETS.byte(at) & 63) | ((borders.SETS.byte(at + 1) & 63) << 6)
+}
+
+/*
+  The number of the set of zones at a place, or -1. tool/pack.go says how
+  the squares and the lines in them are written.
+
+  From the place to the square's centre goes a straight line: the first
+  border it meets says what is on this side of it. When it meets none, the
+  place is where the centre is.
+*/
+private fn find(latitude: Float, longitude: Float) -> Int {
+  if not (latitude >= -90.0 and latitude <= 90.0 and longitude >= -180.0 and longitude <= 180.0) {
+    return -1
+  }
+  let east = ((longitude + 180.0) * SCALE).to_int() ?? 0
+  let north = ((latitude + 90.0) * SCALE).to_int() ?? 0
+  look(east < WIDTH ? east : WIDTH - 1, north < HEIGHT ? north : HEIGHT - 1)
+}
+
+private fn look(px: Int, py: Int) -> Int {
+  let squares = borders.SQUARES
+  let lines = borders.LINES
+
+  // ---- the square: four times smaller each time it's cut
+  var bits = TOP_BITS
+  var entry = (py >> 19) * COLUMNS + (px >> 19)
+  var kind = 1
+  var at = 0
+  while kind == 1 {
+    let e = 5 * entry
+    let low = (squares.byte(e) & 63) | ((squares.byte(e + 1) & 63) << 6) | ((squares.byte(e + 2) & 63) << 12)
+    let v = low | ((squares.byte(e + 3) & 63) << 18) | ((squares.byte(e + 4) & 63) << 24)
+    kind = v & 3
+    at = v >> 2
+    if kind == 1 {
+      bits--
+      entry = at + ((px >> (bits + 4)) & 1) + 2 * ((py >> (bits + 4)) & 1)
+    }
+  }
+  if kind == 0 {
+    return at
+  }
+
+  // ---- from the place to a little off the square's centre, or the
+  // map's edge when that comes first
+  let west = (px >> (bits + 4)) << (bits + 4)
+  let south = (py >> (bits + 4)) << (bits + 4)
+  let cx = west + (8 << bits) + 5
+  let cy = south + (8 << bits) + 3
+  let dx = (cx < WIDTH - 3 ? cx : WIDTH - 3) - px
+  let dy = (cy < HEIGHT - 5 ? cy : HEIGHT - 5) - py
+
+  // ---- its lines, a number at a time: first the set at the centre and
+  // how many lines, then each line's sets, points, and the points
+  var found = 0
+  var nearest = 2.0
+  var left = 0
+  var right = 0
+  var points = 0
+  var count = 1
+  var step = 0
+  var ax = 0
+  var ay = 0
+  var bx = 0
+  var by = 0
+  var before = false
+  while count > 0 {
+    var b = lines.byte(at)
+    var n = b & 31
+    var shift = 5
+    at++
+    while b & 32 != 0 {
+      b = lines.byte(at)
+      n = n | ((b & 31) << shift)
+      shift += 5
+      at++
+    }
+
+    if step == 0 {
+      found = n
+      step = 1
+    } else if step == 1 {
+      count = n
+      step = 2
+    } else if step == 2 {
+      left = n
+      step = 3
+    } else if step == 3 {
+      right = n
+      step = 4
+    } else if step == 4 {
+      points = n
+      ax = west - px
+      ay = south - py
+      step = 5
+    } else if step == 5 or step == 7 {
+      let d = n & 1 == 0 ? n >> 1 : -((n + 1) >> 1)
+      bx = ax + 16 * d
+      step++
+    } else {
+      let d = n & 1 == 0 ? n >> 1 : -((n + 1) >> 1)
+      by = ay + 16 * d
+      let side = dx * by - dy * bx >= 0
+      if step == 8 and side != before {
+        // This side crosses the way to the centre, or its extension.
+        let over = ax * (by - ay) - ay * (bx - ax)
+        let under = dx * (by - ay) - dy * (bx - ax)
+        let t = over.to_float() / under.to_float()
+        if t >= 0.0 and t <= 1.0 and t < nearest {
+          nearest = t
+          found = over > 0 ? left : right
+        }
+      }
+      before = side
+      ax = bx
+      ay = by
+      step = 7
+      points--
+      if points == 0 {
+        step = 2
+        count--
+      }
+    }
+  }
+  found
+}
