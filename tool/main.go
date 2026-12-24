@@ -29,7 +29,7 @@ func main() {
 const within = 45
 
 // The most sides in a square before it's cut in four.
-const mostSides = 64
+const mostSides = 32
 
 func run(args []string) error {
 	pack := len(args) == 3 && args[0] == "pack"

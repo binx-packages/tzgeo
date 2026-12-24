@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"os"
 	"slices"
@@ -132,9 +133,10 @@ func (w *world) borders() *borders {
 		bs.list = append(bs.list, one)
 	}
 
-	for p, around := range at {
+	corners := slices.SortedFunc(maps.Keys(at), less)
+	for _, p := range corners {
 		if !through(p) {
-			for _, i := range around {
+			for _, i := range at[p] {
 				if !used[i] {
 					follow(i, p)
 				}

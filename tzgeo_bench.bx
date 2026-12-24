@@ -1,0 +1,30 @@
+/*
+  Benchmarks: `binx bench` (and `binx bench --unchecked` for the tuned
+  build). Each call looks up 10,000 places, the same ones as in bench/go.
+*/
+
+import tzgeo
+
+// Places all over the map: most at sea or far from a border.
+fn bench_10000_places_anywhere() -> Int {
+  var found = 0
+  for i in 0..10_000 {
+    let y = (i * 7919 % 18_000).to_float() / 100.0 - 90.0
+    let x = (i * 104_729 % 36_000).to_float() / 100.0 - 180.0
+    let z = tzgeo.zone(y, x) ?? ""
+    found += z.len()
+  }
+  found
+}
+
+// Around Montreal, where Quebec, Ontario, Vermont and New York meet.
+fn bench_10000_places_around_montreal() -> Int {
+  var found = 0
+  for i in 0..10_000 {
+    let y = 44.5 + (i * 7919 % 2000).to_float() / 1000.0
+    let x = -75.0 + (i * 104_729 % 3000).to_float() / 1000.0
+    let z = tzgeo.zone(y, x) ?? ""
+    found += z.len()
+  }
+  found
+}

@@ -1,0 +1,133 @@
+import fs
+import time
+import tzgeo
+
+private fn at(latitude: Float, longitude: Float) -> String {
+  tzgeo.zones(latitude, longitude).join(" ")
+}
+
+// ================================================================ places people know
+
+fn test_cities() {
+  assert_eq(at(45.5019, -73.5674), "America/Toronto")        // Montreal
+  assert_eq(at(46.8139, -71.2080), "America/Toronto")        // Quebec
+  assert_eq(at(47.3833, -61.8667), "America/Halifax")        // Magdalen Islands
+  assert_eq(at(51.4167, -57.1333), "America/Blanc-Sablon")
+  assert_eq(at(50.4452, -104.6189), "America/Regina")
+  assert_eq(at(49.2827, -123.1207), "America/Vancouver")
+  assert_eq(at(47.5615, -52.7126), "America/St_Johns")
+  assert_eq(at(-23.5505, -46.6333), "America/Sao_Paulo")
+  assert_eq(at(27.7172, 85.3240), "Asia/Kathmandu")
+  assert_eq(at(-31.5553, 159.0820), "Australia/Lord_Howe")
+}
+
+fn test_countries_inside_others() {
+  assert_eq(at(41.9029, 12.4534), "Europe/Vatican")
+  assert_eq(at(-29.3151, 27.4869), "Africa/Maseru")
+  assert_eq(at(43.9424, 12.4578), "Europe/San_Marino")
+}
+
+fn test_two_times_at_once() {
+  // Urumqi keeps Beijing's time and its own.
+  assert_eq(at(43.8256, 87.6168), "Asia/Shanghai Asia/Urumqi")
+  assert_eq(tzgeo.zone(43.8256, 87.6168) ?? "", "Asia/Shanghai")
+}
+
+// ================================================================ sea, poles and edges
+
+fn test_the_sea_has_zones_of_its_own() {
+  assert_eq(tzgeo.zone(40.0, -40.0) ?? "", "Etc/GMT+3")
+  assert_eq(tzgeo.zone(0.0, 0.0) ?? "", "Etc/GMT")
+  assert(tzgeo.at_sea("Etc/GMT+3"))
+  assert(not tzgeo.at_sea("America/Toronto"))
+
+  assert_eq(tzgeo.land_zone(40.0, -40.0) ?? "none", "none")
+  assert_eq(tzgeo.land_zone(45.5019, -73.5674) ?? "none", "America/Toronto")
+  assert_eq(tzgeo.land_zone(95.0, 0.0) ?? "none", "none")
+}
+
+fn test_poles() {
+  assert_eq(at(-90.0, 0.0), "Antarctica/McMurdo")
+  assert_eq(at(-90.0, 180.0), "Antarctica/McMurdo")
+  assert_eq(at(90.0, 0.0), "Etc/GMT")
+  assert_eq(at(90.0, 100.0), "Etc/GMT-7")
+}
+
+fn test_where_the_day_changes() {
+  assert_eq(at(10.0, 180.0), "Etc/GMT-12")
+  assert_eq(at(10.0, -180.0), "Etc/GMT+12")
+  assert_eq(at(-16.8, 180.0), "Pacific/Fiji")
+  assert_eq(at(-16.8, -180.0), "Pacific/Fiji")
+  assert_eq(at(51.9, 179.95), "America/Adak")
+}
+
+fn test_what_is_not_a_place() {
+  let zero = 0.0
+  let nothing = zero / zero
+  let endless = 1.0 / zero
+  for bad in [90.001, -90.001, 1.0e300, nothing, endless, -endless] {
+    assert_eq(tzgeo.zone(bad, 0.0) ?? "none", "none")
+  }
+  for bad in [180.001, -180.001, 1.0e300, nothing, endless, -endless] {
+    assert_eq(tzgeo.zone(0.0, bad) ?? "none", "none")
+    assert_eq(tzgeo.zones(0.0, bad).len(), 0)
+  }
+}
+
+// ================================================================ against the full borders
+
+/*
+  testdata/places.txt: 12,000 places, half of them anywhere and half
+  within a kilometre of a border on land, with what the borders before
+  simplifying say (tool/points.go). Every one that is 50 metres or more
+  from a border must be right; closer, the answer may be the other side's.
+*/
+fn test_places_all_over_the_world() -> ! {
+  var checked = 0
+  var close = 0
+  var wrong = 0
+  for line in fs.lines("testdata/places.txt") {
+    let p = line.split(" ")
+    let metres = p[2].to_int() ?? 0
+    let got = tzgeo.zones(p[0].to_float() ?? 99.0, p[1].to_float() ?? 0.0).join(",")
+    if metres >= 50 {
+      assert_eq("{p[0]} {p[1]} {got}", "{p[0]} {p[1]} {p[3]}")
+      checked++
+    } else {
+      close++
+      wrong += got == p[3] ? 0 : 1
+    }
+  }
+  assert_eq(checked + close, 12_000)
+  assert(wrong * 5 < close)
+}
+
+fn test_every_square_of_the_map() {
+  // A place every half degree has a zone, and no more than two.
+  for y in 0..361 {
+    for x in 0..721 {
+      let n = tzgeo.zones(y.to_float() / 2.0 - 90.0, x.to_float() / 2.0 - 180.0).len()
+      assert(n == 1 or n == 2)
+    }
+  }
+}
+
+// ================================================================ the list
+
+fn test_all_the_zones() -> ! {
+  let names = tzgeo.all()
+  assert_eq(names.len(), 444)
+  assert_eq(names[0], "Africa/Abidjan")
+  assert(tzgeo.at_sea(names[443]))
+  var sea = 0
+  for n in names {
+    sea += tzgeo.at_sea(n) ? 1 : 0
+  }
+  assert_eq(sea, 26)
+
+  // BinX's own clock knows them all.
+  for n in names {
+    assert_eq(time.zone(n).name, n == "Etc/UTC" ? "UTC" : n)
+  }
+  assert_eq(tzgeo.version(), "2026f")
+}

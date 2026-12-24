@@ -327,7 +327,10 @@ func (p *packer) source(version string) string {
 	var names strings.Builder
 	for n, i := range order {
 		place[i] = n
-		fmt.Fprintf(&names, "%-32s", p.w.names[i])
+		if len(p.w.names[i]) > 31 {
+			panic("a name is too long")
+		}
+		fmt.Fprintf(&names, "%-31s%c", p.w.names[i], char(len(p.w.names[i])))
 	}
 
 	// Each set in eight characters: how many zones, then up to three.
@@ -372,7 +375,8 @@ let VERSION = %[2]s
 // How many zones there are.
 let ZONES = %[3]d
 
-// Their names, 32 characters each: those on land, then those at sea.
+// Their names, 32 characters each, the last one for the name's length:
+// those on land, then those at sea.
 let NAMES = %[4]s
 
 // The sets of zones a place can be in, 8 characters each.
