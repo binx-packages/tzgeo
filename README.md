@@ -84,7 +84,7 @@ Nanoseconds per lookup, lower is better: `binx bench` against Go 1.25 with tzf 1
 | | BinX default | BinX tuned | Go |
 |---|---|---|---|
 | Places anywhere on the map | 138 | 131 | 317 |
-| Around Montreal, where four zones' borders are near | 173 | 154 | 180 |
+| Around Montreal, near the border with the United States | 173 | 154 | 180 |
 | Before the first lookup | 0 | 0 | 155 ms |
 
 | | BinX | Go |

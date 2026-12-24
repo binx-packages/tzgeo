@@ -17,7 +17,7 @@ fn bench_10000_places_anywhere() -> Int {
   found
 }
 
-// Around Montreal, where Quebec, Ontario, Vermont and New York meet.
+// Around Montreal, near the border with the United States.
 fn bench_10000_places_around_montreal() -> Int {
   var found = 0
   for i in 0..10_000 {
