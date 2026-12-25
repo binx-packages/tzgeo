@@ -12,6 +12,7 @@
 */
 
 import borders
+import countries
 
 // The release of the borders: "2026f".
 fn version() -> String {
@@ -72,6 +73,89 @@ fn all() -> List[String] {
     out.push(name(i))
   }
   out
+}
+
+// ================================================================ countries
+
+/*
+  The country a place is in, as its two letters (ISO 3166-1): "CA". None at
+  sea, and for what isn't a place. A place that belongs to a country but
+  has a code of its own gives that: "PR" is Puerto Rico, "HK" Hong Kong.
+  Where a border is disputed, it's the first of `countries_at`.
+
+  The codes follow the IANA time zone database, which says that it takes
+  no side in anybody's claims.
+*/
+fn country(latitude: Float, longitude: Float) -> String? {
+  let set = find(latitude, longitude)
+  if set < 0 {
+    return none
+  }
+  code(member(set, 0))
+}
+
+// Every country of a place: two where both claim it. In the order of
+// `zones`; empty at sea.
+fn countries_at(latitude: Float, longitude: Float) -> List[String] {
+  let set = find(latitude, longitude)
+  var out: List[String] = []
+  if set >= 0 {
+    for i in 0..borders.SETS.byte(8 * set) & 63 {
+      match code(member(set, i)) {
+        some(c) -> {
+          if not out.contains(c) {
+            out.push(c)
+          }
+        }
+        none -> {}
+      }
+    }
+  }
+  out
+}
+
+// The country of a time zone: "CA" for "America/Toronto". None for the
+// sea's zones, and for a name that isn't one of `all`.
+fn country_of(zone: String) -> String? {
+  for i in 0..borders.ZONES {
+    if name(i) == zone {
+      return code(i)
+    }
+  }
+  none
+}
+
+// The time zones of a country, in alphabetical order: 23 for "CA", empty
+// for a code that isn't a country's.
+fn zones_of(country: String) -> List[String] {
+  var out: List[String] = []
+  for i in 0..borders.ZONES {
+    if (code(i) ?? "at sea") == country {
+      out.push(name(i))
+    }
+  }
+  out
+}
+
+// A country's name in English: "Canada" for "CA".
+fn country_name(country: String) -> String? {
+  if country.len() != 2 {
+    return none
+  }
+  let all = countries.COUNTRIES
+  match all.find("\n{country} ") {
+    some(i) -> {
+      let rest = all.slice(i + 4, all.len())
+      rest.slice(0, rest.find("\n") ?? 0)
+    }
+    none -> none
+  }
+}
+
+// The country of zone `i`, none at sea.
+private fn code(i: Int) -> String? {
+  let c = countries.CODES.slice(2 * i, 2 * i + 2)
+  c == "--" ? none : c
 }
 
 // ================================================================ the packed borders

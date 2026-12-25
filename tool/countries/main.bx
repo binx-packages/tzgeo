@@ -1,0 +1,59 @@
+/*
+  Writes ../../countries.bx: the country of each zone of borders.bx, from
+  the time zone database's own tables, zone.tab and iso3166.tab
+  (https://www.iana.org/time-zones; most systems have them).
+
+    binx run main.bx /usr/share/zoneinfo > ../../countries.bx
+
+  Run it after a new borders.bx: the countries are in its zones' order.
+*/
+
+import fs
+import os
+import tzgeo
+
+fn main() -> ! {
+  let dir = os.args().first() ?? "/usr/share/zoneinfo"
+
+  // ---- each zone's country
+  var country: Map[String, String] = {}
+  for line in fs.read("{dir}/zone.tab").split("\n") {
+    let parts = line.split("\t")
+    if parts.len() > 2 and not line.starts_with("#") {
+      country[parts[2]] = parts[0]
+    }
+  }
+
+  var codes: List[String] = []
+  for zone in tzgeo.all() {
+    let code = country[zone] ?? "--"
+    if code == "--" and not tzgeo.at_sea(zone) {
+      return Invalid("{zone} has no country in {dir}/zone.tab: is it an older release?")
+    }
+    codes.push(code)
+  }
+
+  // ---- the countries' names
+  var names: List[String] = []
+  for line in fs.read("{dir}/iso3166.tab").split("\n") {
+    let parts = line.split("\t")
+    if parts.len() == 2 and not line.starts_with("#") {
+      names.push("{parts[0]} {parts[1]}\\n")
+    }
+  }
+
+  print("/*")
+  print("  The country of each time zone, and the countries' names, made by")
+  print("  tool/countries from the IANA time zone database {tzgeo.version()}, which is in the")
+  print("  public domain: https://www.iana.org/time-zones")
+  print("")
+  print("  Don't edit: run the tool again.")
+  print("*/")
+  print("")
+  print("// The country of each zone, two letters each, in the order of borders.NAMES;")
+  print("// \"--\" at sea.")
+  print("let CODES = \"{codes.join("")}\"")
+  print("")
+  print("// Every country: its code, a space, its name.")
+  print("let COUNTRIES = \"\\n{names.join("")}\"")
+}

@@ -22,4 +22,9 @@ What was changed: the borders were simplified by at most 45 metres, rounded
 to 1/20,000 of a degree, and packed. The tool that did it is in tool/, so
 anybody can make them again from the original.
 
+The countries
+-------------
+countries.bx is made from the IANA time zone database 2026f (zone.tab and
+iso3166.tab, https://www.iana.org/time-zones), which is in the public domain.
+
 bench/go, not part of the package, uses github.com/ringsaturn/tzf (MIT).

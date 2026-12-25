@@ -1,0 +1,6 @@
+{
+  "name": "tzgeo_countries",
+  "dependencies": {
+    "tzgeo": "../.."
+  }
+}

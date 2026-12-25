@@ -33,6 +33,62 @@ fn test_two_times_at_once() {
   assert_eq(tzgeo.zone(43.8256, 87.6168) ?? "", "Asia/Shanghai")
 }
 
+// ================================================================ countries
+
+fn test_the_country_of_a_place() {
+  assert_eq(tzgeo.country(45.5019, -73.5674) ?? "", "CA")    // Montreal
+  assert_eq(tzgeo.country(44.6995, -73.4529) ?? "", "US")    // Plattsburgh, an hour south
+  assert_eq(tzgeo.country(46.7811, -56.1764) ?? "", "PM")    // Saint-Pierre, off Newfoundland
+  assert_eq(tzgeo.country(-23.5505, -46.6333) ?? "", "BR")
+  assert_eq(tzgeo.country(41.9029, 12.4534) ?? "", "VA")
+  assert_eq(tzgeo.country(18.4655, -66.1057) ?? "", "PR")
+  assert_eq(tzgeo.country(-77.85, 166.67) ?? "", "AQ")
+  assert_eq(tzgeo.country(40.0, -40.0) ?? "at sea", "at sea")
+  assert_eq(tzgeo.country(91.0, 0.0) ?? "no place", "no place")
+}
+
+fn test_every_country_of_a_place() {
+  assert_eq(tzgeo.countries_at(45.5019, -73.5674).join(" "), "CA")
+  assert_eq(tzgeo.countries_at(43.8256, 87.6168).join(" "), "CN")    // two zones, one country
+  assert_eq(tzgeo.countries_at(40.0, -40.0).len(), 0)
+  assert_eq(tzgeo.countries_at(0.0, 181.0).len(), 0)
+
+  // Somewhere on the map, two countries claim one place.
+  var two = 0
+  for i in 0..360 {
+    for j in 0..180 {
+      if tzgeo.countries_at(j.to_float() - 89.75, i.to_float() - 179.75).len() == 2 {
+        two += 1
+      }
+    }
+  }
+  assert(two > 0)
+}
+
+fn test_zones_and_their_countries() {
+  assert_eq(tzgeo.country_of("America/Toronto") ?? "", "CA")
+  assert_eq(tzgeo.country_of("Etc/GMT+3") ?? "at sea", "at sea")
+  assert_eq(tzgeo.country_of("America/Laval") ?? "no zone", "no zone")
+  assert_eq(tzgeo.zones_of("NZ").join(" "), "Pacific/Auckland Pacific/Chatham")
+  assert(tzgeo.zones_of("CA").contains("America/Blanc-Sablon"))
+  assert_eq(tzgeo.zones_of("--").len(), 0)
+  assert_eq(tzgeo.zones_of("").len(), 0)
+
+  // Every zone on land has a country, and every country in it a name.
+  for z in tzgeo.all() {
+    let c = tzgeo.country_of(z)
+    assert(tzgeo.at_sea(z) or (tzgeo.country_name(c ?? "") ?? "") != "", z)
+  }
+}
+
+fn test_country_names() {
+  assert_eq(tzgeo.country_name("AD") ?? "", "Andorra")       // the first
+  assert_eq(tzgeo.country_name("CA") ?? "", "Canada")
+  assert_eq(tzgeo.country_name("ZW") ?? "", "Zimbabwe")      // the last
+  assert_eq(tzgeo.country_name("XX") ?? "nowhere", "nowhere")
+  assert_eq(tzgeo.country_name("CAN") ?? "nowhere", "nowhere")
+}
+
 // ================================================================ sea, poles and edges
 
 fn test_the_sea_has_zones_of_its_own() {

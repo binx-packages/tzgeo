@@ -38,6 +38,11 @@ Latitude comes first, as people write places. Both are in degrees, north and eas
 | `zones(latitude, longitude) -> List[String]` | Every zone there: nearly always one, two where a border is disputed. |
 | `at_sea(zone: String) -> Bool` | Whether a zone is one of the sea's. |
 | `all() -> List[String]` | The 444 zones. |
+| `country(latitude, longitude) -> String?` | The country, as its two letters (ISO 3166-1): `"CA"`. None at sea. |
+| `countries_at(latitude, longitude) -> List[String]` | Every country that claims the place: nearly always one. |
+| `country_of(zone: String) -> String?` | A zone's country: `"CA"` for `"America/Toronto"`. |
+| `zones_of(country: String) -> List[String]` | A country's zones. |
+| `country_name(country: String) -> String?` | Its name in English: `"Canada"`. |
 | `version() -> String` | The release of the borders, `"2026f"`. |
 
 The answer is none (or an empty list) only for what isn't a place: a latitude past 90, a longitude past 180, not a number.
@@ -61,6 +66,19 @@ In Xinjiang people keep Beijing's time and their own; and some borders are dispu
 tzgeo.zones(43.8256, 87.6168)    // ["Asia/Shanghai", "Asia/Urumqi"], in Urumqi
 ```
 
+### Countries
+
+Each zone belongs to one country in the IANA time zone database, so a place's zone also gives its country, as exactly as the borders do:
+
+```
+tzgeo.country(45.5019, -73.5674)     // "CA", in Montreal
+tzgeo.country(44.6995, -73.4529)     // "US", in Plattsburgh, an hour south
+tzgeo.country_name("CA")             // "Canada"
+tzgeo.zones_of("NZ")                 // ["Pacific/Auckland", "Pacific/Chatham"]
+```
+
+A place with a code of its own gives that one, not the country it belongs to: `"PR"` for Puerto Rico, `"HK"` for Hong Kong. Where two countries claim a place, `countries_at` gives both. The database says it takes no side in anybody's claims, and neither does this package.
+
 ## How right it is
 
 The borders come from [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder), 4.1 million points of them. They are simplified so that no point moves by more than 45 metres, then rounded to 1/20,000 of a degree (up to 4 metres), in a way that never makes two borders cross.
@@ -75,7 +93,7 @@ Go's [tzf](https://github.com/ringsaturn/tzf) allows 111 metres. On the same rel
 
 Close to a border, remember that a phone's position is often off by 10 metres or more too, and that borders in OpenStreetMap are drawn by people.
 
-What it doesn't know: offsets and daylight saving. It gives the zone's name; BinX's `time` does the rest. Nor does it say which country a place is in.
+What it doesn't know: offsets and daylight saving. It gives the zone's name; BinX's `time` does the rest.
 
 ## Speed
 
@@ -102,9 +120,11 @@ unzip timezones-with-oceans.geojson.zip
 cd tool
 go run . pack ../combined-with-oceans.json 2026f > ../borders.bx
 go run . points ../combined-with-oceans.json 12000 7 > ../testdata/places.txt
+cd countries
+binx run main.bx /usr/share/zoneinfo > ../../countries.bx
 ```
 
-The same release always gives the same file. `tool/pack.go` describes how it's written, and the last command makes the places the tests check.
+The same release always gives the same file. `tool/pack.go` describes how it's written, `points` makes the places the tests check, and the last command takes each zone's country from the time zone database that your system has (it must be as new as the borders).
 
 ## Testing
 
