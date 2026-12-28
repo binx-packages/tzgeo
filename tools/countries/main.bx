@@ -1,11 +1,11 @@
 /*
-  Writes ../../countries.bx: the country of each zone of borders.bx, from
+  Writes ../../tables/countries.bx: the country of each zone of tables/borders.bx, from
   the time zone database's own tables, zone.tab and iso3166.tab
   (https://www.iana.org/time-zones; most systems have them).
 
-    binx run main.bx /usr/share/zoneinfo > ../../countries.bx
+    binx run main.bx /usr/share/zoneinfo > ../../tables/countries.bx
 
-  Run it after a new borders.bx: the countries are in its zones' order.
+  Run it after a new tables/borders.bx: the countries are in its zones' order.
 */
 
 import fs

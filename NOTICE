@@ -6,7 +6,7 @@ the Apache License, Version 2.0 (see LICENSE).
 
 The borders of the time zones
 -----------------------------
-borders.bx and tests/data/places.txt are made from timezone-boundary-builder's
+tables/borders.bx and tests/data/places.txt are made from timezone-boundary-builder's
 release 2026f (https://github.com/evansiroky/timezone-boundary-builder, by
 Evan Siroky and contributors), which is made from OpenStreetMap:
 
@@ -24,7 +24,7 @@ anybody can make them again from the original.
 
 The countries
 -------------
-countries.bx is made from the IANA time zone database 2026f (zone.tab and
+tables/countries.bx is made from the IANA time zone database 2026f (zone.tab and
 iso3166.tab, https://www.iana.org/time-zones), which is in the public domain.
 
 bench/go, not part of the package, uses github.com/ringsaturn/tzf (MIT).

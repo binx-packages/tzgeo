@@ -8,7 +8,7 @@ Questions and open-ended ideas go to the [discussions board](https://github.com/
 
 ## Pull requests
 
-Every change comes with a test, and `./test.sh` passes: it runs the tests and requires every line of the package to run. Format with `binx fmt`, and say what changed in the README. A change that should be faster comes with `binx bench` before and after. borders.bx is never edited by hand: change `tools/` and run it (the README says how).
+Every change comes with a test, and `./test.sh` passes: it runs the tests and requires every line of the package to run. Format with `binx fmt`, and say what changed in the README. A change that should be faster comes with `binx bench` before and after. tables/borders.bx is never edited by hand: change `tools/` and run it (the README says how).
 
 For anything bigger than a fix, open an issue first. One pull request per change.
 

@@ -1,8 +1,8 @@
 /*
-Packs the borders of the world's time zones into ../borders.bx, and makes
+Packs the borders of the world's time zones into ../tables/borders.bx, and makes
 places to check the result with.
 
-	go run . pack combined-with-oceans.json 2026f > ../borders.bx
+	go run . pack combined-with-oceans.json 2026f > ../tables/borders.bx
 	go run . points combined-with-oceans.json 1000000 1 > places.txt
 
 The first file is what timezones-with-oceans.geojson.zip holds, from

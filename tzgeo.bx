@@ -11,8 +11,8 @@
   and east positive.
 */
 
-import borders
-import countries
+import tables.borders
+import tables.countries
 
 // The release of the borders: "2026f".
 fn version() -> String {
