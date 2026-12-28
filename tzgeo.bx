@@ -181,7 +181,7 @@ private fn member(set: Int, i: Int) -> Int {
 }
 
 /*
-  The number of the set of zones at a place, or -1. tool/pack.go says how
+  The number of the set of zones at a place, or -1. tools/pack.go says how
   the squares and the lines in them are written.
 
   From the place to the square's centre goes a straight line: the first

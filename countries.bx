@@ -1,6 +1,6 @@
 /*
   The country of each time zone, and the countries' names, made by
-  tool/countries from the IANA time zone database 2026f, which is in the
+  tools/countries from the IANA time zone database 2026f, which is in the
   public domain: https://www.iana.org/time-zones
 
   Don't edit: run the tool again.

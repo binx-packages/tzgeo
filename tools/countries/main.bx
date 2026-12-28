@@ -44,7 +44,7 @@ fn main() -> ! {
 
   print("/*")
   print("  The country of each time zone, and the countries' names, made by")
-  print("  tool/countries from the IANA time zone database {tzgeo.version()}, which is in the")
+  print("  tools/countries from the IANA time zone database {tzgeo.version()}, which is in the")
   print("  public domain: https://www.iana.org/time-zones")
   print("")
   print("  Don't edit: run the tool again.")

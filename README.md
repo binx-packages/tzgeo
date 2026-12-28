@@ -119,12 +119,12 @@ curl -LO https://github.com/evansiroky/timezone-boundary-builder/releases/downlo
 unzip timezones-with-oceans.geojson.zip
 cd tool
 go run . pack ../combined-with-oceans.json 2026f > ../borders.bx
-go run . points ../combined-with-oceans.json 12000 7 > ../testdata/places.txt
+go run . points ../combined-with-oceans.json 12000 7 > ../tests/data/places.txt
 cd countries
 binx run main.bx /usr/share/zoneinfo > ../../countries.bx
 ```
 
-The same release always gives the same file. `tool/pack.go` describes how it's written, `points` makes the places the tests check, and the last command takes each zone's country from the time zone database that your system has (it must be as new as the borders).
+The same release always gives the same file. `tools/pack.go` describes how it's written, `points` makes the places the tests check, and the last command takes each zone's country from the time zone database that your system has (it must be as new as the borders).
 
 ## Testing
 
@@ -134,4 +134,4 @@ The same release always gives the same file. `tool/pack.go` describes how it's w
 
 The program is under [Apache-2.0](LICENSE).
 
-The borders (`borders.bx` and `testdata/places.txt`) contain information from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, by way of timezone-boundary-builder, and are available under the [Open Database License](LICENSE-ODbL.md) (ODbL). In short, and not as legal advice: a public program that uses them should say so, for example "Time zone borders © OpenStreetMap contributors" in its credits, and changed borders that you publish must stay under the ODbL. [NOTICE](NOTICE) has the details.
+The borders (`borders.bx` and `tests/data/places.txt`) contain information from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, by way of timezone-boundary-builder, and are available under the [Open Database License](LICENSE-ODbL.md) (ODbL). In short, and not as legal advice: a public program that uses them should say so, for example "Time zone borders © OpenStreetMap contributors" in its credits, and changed borders that you publish must stay under the ODbL. [NOTICE](NOTICE) has the details.

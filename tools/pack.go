@@ -359,7 +359,7 @@ func (p *packer) source(version string) string {
 	text := func(s string) string { return "\"" + strings.ReplaceAll(s, "\\", "\\\\") + "\"" }
 	var out strings.Builder
 	fmt.Fprintf(&out, `/*
-  The time zones' borders, packed by tool/ (which says how) from
+  The time zones' borders, packed by tools/ (which says how) from
   timezone-boundary-builder %[1]s, https://github.com/evansiroky/timezone-boundary-builder
 
   Contains information from OpenStreetMap, made available under the Open

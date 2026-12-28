@@ -133,16 +133,16 @@ fn test_what_is_not_a_place() {
 // ================================================================ against the full borders
 
 /*
-  testdata/places.txt: 12,000 places, half of them anywhere and half
+  tests/data/places.txt: 12,000 places, half of them anywhere and half
   within a kilometre of a border on land, with what the borders before
-  simplifying say (tool/points.go). Every one that is 50 metres or more
+  simplifying say (tools/points.go). Every one that is 50 metres or more
   from a border must be right; closer, the answer may be the other side's.
 */
 fn test_places_all_over_the_world() -> ! {
   var checked = 0
   var close = 0
   var wrong = 0
-  for line in fs.lines("testdata/places.txt") {
+  for line in fs.lines("tests/data/places.txt") {
     let p = line.split(" ")
     let metres = p[2].to_int() ?? 0
     let got = tzgeo.zones(p[0].to_float() ?? 99.0, p[1].to_float() ?? 0.0).join(",")

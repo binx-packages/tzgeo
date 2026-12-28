@@ -1,5 +1,5 @@
 /*
-  The time zones' borders, packed by tool/ (which says how) from
+  The time zones' borders, packed by tools/ (which says how) from
   timezone-boundary-builder 2026f, https://github.com/evansiroky/timezone-boundary-builder
 
   Contains information from OpenStreetMap, made available under the Open

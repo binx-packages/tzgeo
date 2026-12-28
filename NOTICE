@@ -6,7 +6,7 @@ the Apache License, Version 2.0 (see LICENSE).
 
 The borders of the time zones
 -----------------------------
-borders.bx and testdata/places.txt are made from timezone-boundary-builder's
+borders.bx and tests/data/places.txt are made from timezone-boundary-builder's
 release 2026f (https://github.com/evansiroky/timezone-boundary-builder, by
 Evan Siroky and contributors), which is made from OpenStreetMap:
 
@@ -19,7 +19,7 @@ rights in the individual contents are under the Database Contents License,
 https://opendatacommons.org/licenses/dbcl/1-0/.
 
 What was changed: the borders were simplified by at most 45 metres, rounded
-to 1/20,000 of a degree, and packed. The tool that did it is in tool/, so
+to 1/20,000 of a degree, and packed. The tool that did it is in tools/, so
 anybody can make them again from the original.
 
 The countries
